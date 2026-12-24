@@ -1,11 +1,26 @@
+
 pluginManagement {
-    def flutterSdkPath = new File("/vol1/@appshare/octop-native/data/.octop/agents/alan/flutter-sdk").getAbsolutePath()
+    def flutterSdkPath = System.getenv("FLUTTER_ROOT")
+
+    if (flutterSdkPath == null) {
+        def properties = new Properties()
+        def localPropertiesFile = file("local.properties")
+
+        if (localPropertiesFile.exists()) {
+            localPropertiesFile.withInputStream {
+                properties.load(it)
+            }
+        }
+
+        flutterSdkPath = properties.getProperty("flutter.sdk")
+    }
+
+    assert flutterSdkPath != null && !flutterSdkPath.isEmpty() :
+        "Flutter SDK path not found. Please configure FLUTTER_ROOT."
+
     includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
 
     repositories {
-        maven { url 'https://maven.aliyun.com/repository/google' }
-        maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
-        maven { url 'https://maven.aliyun.com/repository/public' }
         google()
         mavenCentral()
         gradlePluginPortal()
